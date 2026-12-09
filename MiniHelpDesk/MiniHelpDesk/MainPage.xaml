@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MiniHelpDesk.MainPage"
+             Title="Mini HelpDesk"
+             BackgroundColor="{StaticResource PageBackground}">
+    <Grid Padding="22" RowDefinitions="Auto,*" RowSpacing="16">
+
+        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Mini HelpDesk" FontSize="30" FontAttributes="Bold" TextColor="#183153"/>
+                <Label Text="Panel obsługi zgłoszeń technicznych" FontSize="14" TextColor="#4B5565"/>
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Uruchom testy" Command="{Binding RunTestsCommand}"
+                    BackgroundColor="#E1EAFE" TextColor="#2457A6" CornerRadius="10"/>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="340,*" ColumnSpacing="18">
+
+            <!-- Formularz -->
+            <Border Grid.Column="0" Padding="18" Stroke="#DCE4EF" StrokeThickness="1" BackgroundColor="White">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14"/></Border.StrokeShape>
+                <ScrollView>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Dane zgłoszenia" FontSize="20" FontAttributes="Bold" TextColor="#183153"/>
+                        <Label Text="Nazwa"/>
+                        <Entry Text="{Binding Name}" Placeholder="Np. Problem z drukarką"/>
+                        <Label Text="{Binding NameError}" TextColor="#C62828" FontSize="12"/>
+                        <Label Text="Opis"/>
+                        <Editor Text="{Binding Description}" Placeholder="Opisz problem (min. 10 znaków)" HeightRequest="105"/>
+                        <Label Text="{Binding DescriptionError}" TextColor="#C62828" FontSize="12"/>
+                        <Label Text="Priorytet"/>
+                        <Picker Title="Wybierz priorytet" ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}"/>
+                        <Label Text="{Binding PriorityError}" TextColor="#C62828" FontSize="12"/>
+                        <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}"
+                                BackgroundColor="#2457A6" TextColor="White" CornerRadius="10"/>
+                        <Button Text="Wyczyść formularz" Command="{Binding ClearCommand}"
+                                BackgroundColor="#E9EEF5" TextColor="#334155" CornerRadius="10"/>
+                        <Label Text="{Binding Message}" TextColor="#2457A6" FontAttributes="Bold" FontSize="13"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+
+            <!-- Lista -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="12">
+                <Grid ColumnDefinitions="*,Auto,Auto" VerticalOptions="Center">
+                    <Label Text="Zgłoszenia" FontSize="22" FontAttributes="Bold" TextColor="#183153"/>
+                    <Label Grid.Column="1" Text="{Binding TotalCount, StringFormat='Wszystkie: {0}'}"
+                           TextColor="#334155" VerticalOptions="Center" Margin="8,0"/>
+                    <Label Grid.Column="2" Text="{Binding OpenCount, StringFormat='Niezakończone: {0}'}"
+                           TextColor="#334155" VerticalOptions="Center"/>
+                </Grid>
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding Tickets}"
+                                SelectionMode="Single" SelectedItem="{Binding SelectedTicket}">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="25" Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="Brak zgłoszeń" FontSize="20" FontAttributes="Bold" TextColor="#4B5565" HorizontalTextAlignment="Center"/>
+                            <Label Text="Dodaj pierwsze zgłoszenie za pomocą formularza." TextColor="#4B5565" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,10" Padding="15" BackgroundColor="White" Stroke="#DCE4EF" StrokeThickness="1">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="12"/></Border.StrokeShape>
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="5">
+                                    <Label Text="{Binding Name}" FontSize="17" FontAttributes="Bold" TextColor="#183153"/>
+                                    <Label Grid.Column="1" Text="{Binding Priority, StringFormat='Priorytet: {0}'}"
+                                           TextColor="#334155" VerticalOptions="Center"/>
+                                    <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}"
+                                           TextColor="#334155" LineBreakMode="WordWrap"/>
+                                    <Label Grid.Row="2" Text="{Binding Status, StringFormat='Status: {0}'}"
+                                           TextColor="#2457A6" FontAttributes="Bold"/>
+                                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Id, StringFormat='ID: {0}'}"
+                                           FontSize="10" TextColor="#64748B" LineBreakMode="TailTruncation"/>
+                                    <FlexLayout Grid.Row="3" Grid.ColumnSpan="2" Wrap="Wrap">
+                                        <Button Text="Edytuj" FontSize="12" Padding="12,6" Margin="0,0,6,6"
+                                                BackgroundColor="#E1EAFE" TextColor="#2457A6"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                        <Button Text="Nowe" FontSize="12" Padding="12,6" Margin="0,0,6,6"
+                                                BackgroundColor="#E7F5EC" TextColor="#176B3A"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SetNewCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                        <Button Text="W trakcie" FontSize="12" Padding="12,6" Margin="0,0,6,6"
+                                                BackgroundColor="#E7F5EC" TextColor="#176B3A"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SetInProgressCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                        <Button Text="Zamknięte" FontSize="12" Padding="12,6" Margin="0,0,6,6"
+                                                BackgroundColor="#E7F5EC" TextColor="#176B3A"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SetClosedCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                        <Button Text="Usuń" FontSize="12" Padding="12,6" Margin="0,0,6,6"
+                                                BackgroundColor="#FCE8E8" TextColor="#B42318"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                    </FlexLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
